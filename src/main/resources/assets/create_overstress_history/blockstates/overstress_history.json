@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": { "model": "create_overstress_history:block/overstress_history", "x": 90, "y": 90 },
+    "axis=y": { "model": "create_overstress_history:block/overstress_history" },
+    "axis=z": { "model": "create_overstress_history:block/overstress_history", "x": 90 }
+  }
+}
