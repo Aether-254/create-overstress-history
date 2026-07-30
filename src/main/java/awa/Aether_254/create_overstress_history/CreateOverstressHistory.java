@@ -5,7 +5,10 @@ import awa.Aether_254.create_overstress_history.content.OverstressHistoryBlock;
 import awa.Aether_254.create_overstress_history.content.OverstressHistoryBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -24,6 +27,8 @@ public final class CreateOverstressHistory {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
         DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
     public static final Supplier<OverstressHistoryBlock> HISTORY_BLOCK = BLOCKS.register(
         "overstress_history",
@@ -35,11 +40,18 @@ public final class CreateOverstressHistory {
     public static final Supplier<BlockEntityType<OverstressHistoryBlockEntity>> HISTORY_BLOCK_ENTITY =
         BLOCK_ENTITIES.register("overstress_history",
             () -> BlockEntityType.Builder.of(OverstressHistoryBlockEntity::new, HISTORY_BLOCK.get()).build(null));
+    public static final Supplier<CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register("main",
+        () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.create_overstress_history"))
+            .icon(() -> HISTORY_ITEM.get().getDefaultInstance())
+            .displayItems((parameters, output) -> output.accept(HISTORY_ITEM.get()))
+            .build());
 
     public CreateOverstressHistory(IEventBus modBus, ModContainer container) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        CREATIVE_TABS.register(modBus);
         OverstressHistoryConfig.load();
         if (FMLEnvironment.dist == Dist.CLIENT)
             OverstressHistoryConfigScreen.register(container);

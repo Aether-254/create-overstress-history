@@ -51,7 +51,10 @@ public final class OverstressHistoryBlockEntity extends KineticBlockEntity {
             while (history.size() > OverstressHistoryConfig.get().maxHistoryRecords)
                 history.removeFirst();
             setChanged();
+            notifyUpdate();
         }
+        if (previouslyOverstressed != overstressed)
+            setChanged();
         previouslyOverstressed = overstressed;
     }
 
@@ -104,8 +107,6 @@ public final class OverstressHistoryBlockEntity extends KineticBlockEntity {
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
-        if (clientPacket)
-            return;
         ListTag records = new ListTag();
         for (List<NetworkSample> record : history) {
             CompoundTag recordTag = new CompoundTag();
@@ -115,20 +116,31 @@ public final class OverstressHistoryBlockEntity extends KineticBlockEntity {
             records.add(recordTag);
         }
         tag.put("OverstressHistory", records);
+        ListTag bufferedSamples = new ListTag();
+        ringBuffer.forEach(sample -> bufferedSamples.add(sample.write()));
+        tag.put("OverstressBuffer", bufferedSamples);
+        tag.putBoolean("PreviouslyOverstressed", previouslyOverstressed);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
-        if (clientPacket)
-            return;
-        history.clear();
-        for (Tag recordEntry : tag.getList("OverstressHistory", Tag.TAG_COMPOUND)) {
-            List<NetworkSample> record = new ArrayList<>();
-            for (Tag sampleEntry : ((CompoundTag) recordEntry).getList("Samples", Tag.TAG_COMPOUND))
-                record.add(NetworkSample.read((CompoundTag) sampleEntry));
-            history.add(record);
+        if (tag.contains("OverstressHistory", Tag.TAG_LIST)) {
+            history.clear();
+            for (Tag recordEntry : tag.getList("OverstressHistory", Tag.TAG_COMPOUND)) {
+                List<NetworkSample> record = new ArrayList<>();
+                for (Tag sampleEntry : ((CompoundTag) recordEntry).getList("Samples", Tag.TAG_COMPOUND))
+                    record.add(NetworkSample.read((CompoundTag) sampleEntry));
+                history.add(record);
+            }
         }
+        if (tag.contains("OverstressBuffer", Tag.TAG_LIST)) {
+            ringBuffer.clear();
+            for (Tag sampleEntry : tag.getList("OverstressBuffer", Tag.TAG_COMPOUND))
+                ringBuffer.addLast(NetworkSample.read((CompoundTag) sampleEntry));
+        }
+        if (tag.contains("PreviouslyOverstressed", Tag.TAG_BYTE))
+            previouslyOverstressed = tag.getBoolean("PreviouslyOverstressed");
     }
 
     private record NetworkSample(long gameTime, float stress, float capacity, List<ConsumerSample> consumers) {

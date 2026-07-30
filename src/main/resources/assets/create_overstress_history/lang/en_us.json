@@ -1,3 +1,4 @@
 {
-  "block.create_overstress_history.overstress_history": "Overstress History"
+  "block.create_overstress_history.overstress_history": "Overstress History",
+  "itemGroup.create_overstress_history": "Create: Overstress History"
 }

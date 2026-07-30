@@ -1,3 +1,4 @@
 {
-  "block.create_overstress_history.overstress_history": "应力过载历史记录仪"
+  "block.create_overstress_history.overstress_history": "应力过载历史记录仪",
+  "itemGroup.create_overstress_history": "机械动力：过载历史"
 }
